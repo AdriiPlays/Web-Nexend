@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LS Motors — Compraventa de Vehículos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #111118;
+      --card:      #16161f;
+      --border:    #2a2a3a;
+      --cyan:      #00d4ff;
+      --orange:    #ff6b00;
+      --text:      #e8e8f0;
+      --muted:     #6b6b80;
+      --danger:    #ff3b5c;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── SCANLINES overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,212,255,0.015) 2px,
+        rgba(0,212,255,0.015) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      text-shadow: 0 0 16px rgba(0,212,255,0.6);
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--orange); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    .nav-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 0.45rem 1.2rem;
+      border-radius: 4px;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all .2s;
+      text-transform: uppercase;
+      border: none;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn-outline:hover {
+      background: var(--cyan);
+      color: var(--bg);
+      box-shadow: 0 0 20px rgba(0,212,255,0.4);
+    }
+
+    .btn-primary {
+      background: var(--orange);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #ff8533;
+      box-shadow: 0 0 20px rgba(255,107,0,0.5);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      padding-top: 64px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 60%, rgba(0,212,255,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 20% 80%, rgba(255,107,0,0.06) 0%, transparent 60%),
+        linear-gradient(180deg, #0a0a0f 0%, #0d0d1a 100%);
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      perspective: 500px;
+      transform: rotateX(30deg) scale(1.5);
+      transform-origin: 50% 100%;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+    }
+
+    .hero-content { position: relative; z-index: 2; }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1.2rem;
+      border: 1px solid rgba(255,107,0,0.3);
+      padding: 0.3rem 1rem;
+      border-radius: 2px;
+    }
+
+    .hero h1 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -1px;
+      color: #fff;
+      text-shadow: 0 0 60px rgba(0,212,255,0.2);
+    }
+
+    .hero h1 .accent { color: var(--cyan); }
+
+    .hero-sub {
+      margin-top: 1.5rem;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 480px;
+      line-height: 1.6;
+    }
+
+    .hero-cta {
+      margin-top: 2.5rem;
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    .btn-hero {
+      padding: 0.8rem 2.2rem;
+      font-size: 1rem;
+    }
+
+    .stats-bar {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 3rem;
+      z-index: 2;
+    }
+
+    .stat {
+      text-align: center;
+      border-left: 1px solid var(--border);
+      padding-left: 2rem;
+    }
+
+    .stat:first-child { border: none; padding-left: 0; }
+
+    .stat-num {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── SECCIÓN VEHÍCULOS ── */
+    #catalogo {
+      padding: 5rem 2.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .section-title span { color: var(--cyan); }
+
+    .filter-bar {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.35rem 1rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 3px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all .2s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* ── GRID DE CARDS ── */
+    .vehicles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .vehicle-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+      position: relative;
+    }
+
+    .vehicle-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(0,212,255,0.05) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity .25s;
+      pointer-events: none;
+    }
+
+    .vehicle-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0,212,255,0.4);
+      box-shadow: 0 12px 40px rgba(0,212,255,0.12), 0 0 0 1px rgba(0,212,255,0.1);
+    }
+
+    .vehicle-card:hover::before { opacity: 1; }
+
+    .card-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+      background: #0d0d1a;
+    }
+
+    .card-img-placeholder {
+      width: 100%;
+      height: 180px;
+      background: linear-gradient(135deg, #111118 0%, #1a1a2e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 2.5rem;
+    }
+
+    .card-body {
+      padding: 1rem 1.2rem 1.2rem;
+    }
+
+    .card-category {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 0.3rem;
+    }
+
+    .card-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.8rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-price {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .card-price span {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 400;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .card-badge {
+      font-size: 0.65rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    .badge-sale { background: rgba(0,212,255,0.15); color: var(--cyan); }
+    .badge-hot  { background: rgba(255,107,0,0.15); color: var(--orange); }
+    .badge-new  { background: rgba(255,59,92,0.15); color: var(--danger); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 5rem 2rem;
+      color: var(--muted);
+    }
+
+    .empty-state p { margin-top: 0.5rem; font-size: 0.9rem; }
+
+    /* ── MODAL LOGIN / PANEL ADMIN ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: min(480px, 95vw);
+      padding: 2.5rem;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem; right: 1.2rem;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: color .2s;
+    }
+
+    .modal-close:hover { color: #fff; }
+
+    .modal-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 1.8rem;
+      letter-spacing: 1px;
+    }
+
+    .modal-title span { color: var(--cyan); }
+
+    /* ── FORM ── */
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="file"],
+    select {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.65rem 1rem;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+    }
+
+    input[type="file"] {
+      padding: 0.5rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .form-error {
+      font-size: 0.78rem;
+      color: var(--danger);
+      margin-top: 0.3rem;
+      display: none;
+    }
+
+    .btn-block {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    /* ── ADMIN PANEL ── */
+    .admin-panel {
+      width: min(640px, 95vw);
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.8rem;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 0.6rem 1.5rem;
+      color: var(--muted);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all .2s;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Lista de vehículos en admin */
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 0.3rem;
+    }
+
+    .admin-list::-webkit-scrollbar { width: 4px; }
+    .admin-list::-webkit-scrollbar-track { background: var(--card); }
+    .admin-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .admin-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.7rem 1rem;
+    }
+
+    .admin-item-img {
+      width: 56px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 3px;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .admin-item-info { flex: 1; }
+
+    .admin-item-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .admin-item-price {
+      font-size: 0.8rem;
+      color: var(--cyan);
+    }
+
+    .btn-danger {
+      background: rgba(255,59,92,0.1);
+      border: 1px solid rgba(255,59,92,0.3);
+      color: var(--danger);
+      padding: 0.3rem 0.7rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all .2s;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Image preview */
+    .img-preview {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 5px;
+      margin-top: 0.8rem;
+      display: none;
+      border: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--cyan);
+      border-radius: 6px;
+      padding: 0.8rem 1.5rem;
+      font-size: 0.9rem;
+      color: var(--cyan);
+      z-index: 500;
+      transform: translateY(10px);
+      opacity: 0;
+      transition: all .3s;
+      box-shadow: 0 4px 20px rgba(0,212,255,0.2);
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 2.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+
+    footer span { color: var(--cyan); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      nav { padding: 0 1.2rem; }
+      .nav-links { display: none; }
+      #catalogo { padding: 3rem 1.2rem; }
+      .section-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .stats-bar { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a class="nav-logo" href="#"><span>LS</span> MOTORS</a>
+    <ul class="nav-links">
+      <li><a href="#catalogo">Catálogo</a></li>
+      <li><a href="#catalogo">Ofertas</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn btn-outline" id="loginBtn">Admin</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Los Santos — Servidor RP</div>
+      <h1>TU PRÓXIMO<br><span class="accent">VEHÍCULO</span><br>TE ESPERA</h1>
+      <p class="hero-sub">El mercado de vehículos de referencia en el servidor. Compra, vende y encuentra el coche perfecto para tu personaje.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-hero" onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">Ver Catálogo</button>
+        <button class="btn btn-outline btn-hero" id="heroLoginBtn">Publicar Vehículo</button>
+      </div>
+    </div>
+    <div class="stats-bar" id="statsBar">
+      <div class="stat">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Vehículos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">24/7</div>
+        <div class="stat-label">Disponible</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">$0</div>
+        <div class="stat-label">Comisión</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATÁLOGO -->
+  <section id="catalogo">
+    <div class="section-header">
+      <h2 class="section-title">Vehículos <span>en venta</span></h2>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-cat="Todos">Todos</button>
+        <button class="filter-btn" data-cat="Deportivo">Deportivo</button>
+        <button class="filter-btn" data-cat="Muscle">Muscle</button>
+        <button class="filter-btn" data-cat="SUV">SUV</button>
+        <button class="filter-btn" data-cat="Moto">Moto</button>
+        <button class="filter-btn" data-cat="Otro">Otro</button>
+      </div>
+    </div>
+    <div class="vehicles-grid" id="vehiclesGrid"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>LS MOTORS</span> — Servidor de Roleplay GTA V &nbsp;|&nbsp; Todos los precios en dólares in-game
+  </footer>
+
+  <!-- OVERLAY LOGIN -->
+  <div class="overlay" id="loginOverlay">
+    <div class="modal">
+      <button class="modal-close" data-close="loginOverlay">&times;</button>
+      <h2 class="modal-title">Acceso <span>Admin</span></h2>
+      <div class="form-group">
+        <label for="loginUser">Usuario</label>
+        <input type="text" id="loginUser" placeholder="admin" />
+      </div>
+      <div class="form-group">
+        <label for="loginPass">Contraseña</label>
+        <input type="password" id="loginPass" placeholder="••••••••" />
+        <p class="form-error" id="loginError">Usuario o contraseña incorrectos.</p>
+      </div>
+      <button class="btn btn-primary btn-block" id="doLogin">Entrar</button>
+    </div>
+  </div>
+
+  <!-- OVERLAY ADMIN PANEL -->
+  <div class="overlay" id="adminOverlay">
+    <div class="modal admin-panel">
+      <button class="modal-close" data-close="adminOverlay">&times;</button>
+      <h2 class="modal-title">Panel <span>Admin</span></h2>
+
+      <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="addTab">Añadir vehículo</button>
+        <button class="tab-btn" data-tab="listTab">Gestionar <span id="countBadge"></span></button>
+        <button class="tab-btn" id="logoutBtn" style="margin-left:auto;color:var(--danger)">Salir</button>
+      </div>
+
+      <!-- TAB: AÑADIR -->
+      <div class="tab-content active" id="addTab">
+        <div class="form-group">
+          <label for="vName">Nombre del vehículo</label>
+          <input type="text" id="vName" placeholder="Ej: Pegassi Zentorno" />
+        </div>
+        <div class="form-group">
+          <label for="vCat">Categoría</label>
+          <select id="vCat">
+            <option value="Deportivo">Deportivo</option>
+            <option value="Muscle">Muscle</option>
+            <option value="SUV">SUV</option>
+            <option value="Moto">Moto</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="vPrice">Precio ($)</label>
+          <input type="number" id="vPrice" placeholder="Ej: 725000" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="vBadge">Etiqueta</label>
+          <select id="vBadge">
+            <option value="sale">En venta</option>
+            <option value="hot">Popular</option>
+            <option value="new">Nuevo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="vImg">Imagen</label>
+          <input type="file" id="vImg" accept="image/*" />
+          <img class="img-preview" id="imgPreview" alt="preview" />
+        </div>
+        <p class="form-error" id="addError">Rellena todos los campos.</p>
+        <button class="btn btn-primary btn-block" id="doAdd">Publicar vehículo</button>
+      </div>
+
+      <!-- TAB: LISTA -->
+      <div class="tab-content" id="listTab">
+        <div class="admin-list" id="adminList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ── ESTADO ──
+    const ADMIN_USER = 'admin';
+    const ADMIN_PASS = 'lsmotors2025';
+
+    let vehicles = JSON.parse(localStorage.getItem('ls_vehicles') || '[]');
+    let currentFilter = 'Todos';
+    let imgBase64 = null;
+
+    // ── HELPERS ──
+    function save() {
+      localStorage.setItem('ls_vehicles', JSON.stringify(vehicles));
+    }
+
+    function formatPrice(n) {
+      return '$' + Number(n).toLocaleString('es-ES');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function openOverlay(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeOverlay(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // ── RENDER GRID ──
+    function render() {
+      const grid = document.getElementById('vehiclesGrid');
+      const filtered = currentFilter === 'Todos'
+        ? vehicles
+        : vehicles.filter(v => v.cat === currentFilter);
+
+      document.getElementById('statTotal').textContent = vehicles.length;
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:3rem">🚗</div>
+            <p>No hay vehículos en esta categoría.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((v, i) => {
+        const badgeClass = { sale: 'badge-sale', hot: 'badge-hot', new: 'badge-new' }[v.badge] || 'badge-sale';
+        const badgeLabel = { sale: 'En venta', hot: 'Popular', new: 'Nuevo' }[v.badge] || 'En venta';
+        const imgEl = v.img
+          ? `<img class="card-img" src="${v.img}" alt="${v.name}" loading="lazy" />`
+          : `<div class="card-img-placeholder">🚘</div>`;
+
+        return `
+          <div class="vehicle-card">
+            ${imgEl}
+            <div class="card-body">
+              <div class="card-category">${v.cat}</div>
+              <div class="card-name">${v.name}</div>
+              <div class="card-footer">
+                <div class="card-price">${formatPrice(v.price)} <span>in-game</span></div>
+                <span class="card-badge ${badgeClass}">${badgeLabel}</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ── RENDER ADMIN LIST ──
+    function renderAdminList() {
+      const list = document.getElementById('adminList');
+      document.getElementById('countBadge').textContent = `(${vehicles.length})`;
+
+      if (!vehicles.length) {
+        list.innerHTML = `<p style="color:var(--muted);text-align:center;padding:2rem">Sin vehículos publicados.</p>`;
+        return;
+      }
+
+      list.innerHTML = vehicles.map((v, i) => {
+        const imgEl = v.img
+          ? `<img class="admin-item-img" src="${v.img}" alt="${v.name}" />`
+          : `<div class="admin-item-img" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem">🚘</div>`;
+        return `
+          <div class="admin-item">
+            ${imgEl}
+            <div class="admin-item-info">
+              <div class="admin-item-name">${v.name}</div>
+              <div class="admin-item-price">${formatPrice(v.price)}</div>
+            </div>
+            <button class="btn-danger" onclick="deleteVehicle(${i})">Eliminar</button>
+          </div>`;
+      }).join('');
+    }
+
+    window.deleteVehicle = function(i) {
+      vehicles.splice(i, 1);
+      save();
+      render();
+      renderAdminList();
+      showToast('Vehículo eliminado.');
+    };
+
+    // ── FILTROS ──
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.cat;
+        render();
+      });
+    });
+
+    // ── LOGIN ──
+    [document.getElementById('loginBtn'), document.getElementById('heroLoginBtn')].forEach(el => {
+      el.addEventListener('click', () => openOverlay('loginOverlay'));
+    });
+
+    document.getElementById('doLogin').addEventListener('click', () => {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const err = document.getElementById('loginError');
+
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        err.style.display = 'none';
+        closeOverlay('loginOverlay');
+        document.getElementById('loginUser').value = '';
+        document.getElementById('loginPass').value = '';
+        renderAdminList();
+        openOverlay('adminOverlay');
+      } else {
+        err.style.display = 'block';
+      }
+    });
+
+    document.getElementById('loginPass').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('doLogin').click();
+    });
+
+    // ── LOGOUT ──
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      closeOverlay('adminOverlay');
+      showToast('Sesión cerrada.');
+    });
+
+    // ── CERRAR OVERLAYS ──
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeOverlay(btn.dataset.close));
+    });
+
+    document.querySelectorAll('.overlay').forEach(ov => {
+      ov.addEventListener('click', e => {
+        if (e.target === ov) closeOverlay(ov.id);
+      });
+    });
+
+    // ── TABS ADMIN ──
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'listTab') renderAdminList();
+      });
+    });
+
+    // ── PREVIEW IMAGEN ──
+    document.getElementById('vImg').addEventListener('change', function() {
+      const file = this.files[0];
+      const preview = document.getElementById('imgPreview');
+      if (!file) { imgBase64 = null; preview.style.display = 'none'; return; }
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        imgBase64 = e.target.result;
+        preview.src = imgBase64;
+        preview.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ── AÑADIR VEHÍCULO ──
+    document.getElementById('doAdd').addEventListener('click', () => {
+      const name  = document.getElementById('vName').value.trim();
+      const cat   = document.getElementById('vCat').value;
+      const price = document.getElementById('vPrice').value;
+      const badge = document.getElementById('vBadge').value;
+      const err   = document.getElementById('addError');
+
+      if (!name || !price) {
+        err.style.display = 'block';
+        return;
+      }
+
+      err.style.display = 'none';
+
+      vehicles.unshift({ name, cat, price: Number(price), badge, img: imgBase64 });
+      save();
+      render();
+
+      // reset form
+      document.getElementById('vName').value = '';
+      document.getElementById('vPrice').value = '';
+      document.getElementById('vImg').value = '';
+      document.getElementById('imgPreview').style.display = 'none';
+      imgBase64 = null;
+
+      showToast(`"${name}" publicado correctamente.`);
+    });
+
+    // ── INIT ──
+    render();
+  </script>
+</body>
+</html>
